@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTL Index</title>
+
+<style>
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:#172033;background:#fff;line-height:1.6}
+header{background:#123f67;color:white;padding:30px 42px}header h1{margin:0;font-size:34px}header p{max-width:1050px;color:#e7f2ff}
+main{max-width:1150px;margin:0 auto;padding:28px}section{border-bottom:1px solid #d6dee8;padding:22px 0}
+h2{color:#123f67;margin:0 0 12px}h3{color:#24533f;margin:18px 0 8px}
+code{font-family:Consolas,monospace;background:#eef3f8;padding:2px 5px;border-radius:4px}
+pre{background:#0e1726;color:#eef7ff;padding:15px;border-radius:8px;overflow:auto}
+pre code{background:transparent;color:inherit;padding:0}
+table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #d6dee8;padding:10px;text-align:left;vertical-align:top}th{background:#e9f2fb}
+.note{border-left:5px solid #0f7b45;background:#eefbf3;padding:12px 15px;border-radius:0 8px 8px 0}
+.warn{border-left:5px solid #b7791f;background:#fff8e8;padding:12px 15px;border-radius:0 8px 8px 0}
+a{color:#1d4ed8}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border:1px solid #d6dee8;border-radius:8px;padding:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}header{padding:24px}main{padding:20px}}
+</style>
+
+</head>
+<body>
+<header><h1>TTL Index</h1><p>MongoDB Indexes course lab with restore-ready JSON data and explain-plan based performance comparison.</p></header>
+<main>
+<p><a href="../index.html">Back to Indexes Home</a></p>
+
+<section><h2>Practice Data Restore</h2>
+<p>Import the lab data first. Files are JSON Lines format, ready for <code>mongoimport</code>.</p>
+<pre><code>mongosh
+use index_lab
+db.dropDatabase()
+
+mongoimport --db index_lab --collection customers --file practice-data/customers.json
+mongoimport --db index_lab --collection orders --file practice-data/orders.json
+mongoimport --db index_lab --collection products --file practice-data/products.json
+mongoimport --db index_lab --collection sessions --file practice-data/sessions.json
+mongoimport --db index_lab --collection events --file practice-data/events.json</code></pre>
+</section>
+<section><h2>How to Compare Performance</h2>
+<p>For every index, run the query before creating the index and after creating the index.</p>
+<pre><code>db.collection.find(query).explain("executionStats")</code></pre>
+<table><tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>winningPlan.stage</code></td><td>Shows whether MongoDB used <code>COLLSCAN</code>, <code>IXSCAN</code>, <code>TEXT_MATCH</code>, <code>GEO_NEAR</code>, etc.</td></tr>
+<tr><td><code>totalDocsExamined</code></td><td>Lower is usually better. A collection scan examines many documents.</td></tr>
+<tr><td><code>totalKeysExamined</code></td><td>Shows index entries scanned.</td></tr>
+<tr><td><code>executionTimeMillis</code></td><td>Wall-clock query execution time for the explain run.</td></tr></table>
+</section>
+
+<section><h2>Concept</h2><p>A TTL index automatically removes documents after a date/time threshold.</p></section>
+<section><h2>Create Index</h2><pre><code>db.sessions.createIndex({ expiresAt: 1 }, { name: 'idx_expiresAt_ttl', expireAfterSeconds: 0 })</code></pre></section>
+<section><h2>Hands-on Query</h2><pre><code>db.sessions.find({ expiresAt: { $lte: new Date() } }).explain('executionStats')</code></pre></section>
+<section><h2>Performance Comparison</h2><table><tr><th>Before Index</th><th>After Index</th></tr>
+<tr><td>Usually <code>COLLSCAN</code>, high <code>totalDocsExamined</code>, and slower execution.</td><td>The index supports expiry scans. MongoDB's TTL monitor deletes expired documents in the background.</td></tr></table></section>
+<section><h2>Cleanup</h2><pre><code>db.orders.dropIndexes()
+db.customers.dropIndexes()
+db.products.dropIndexes()
+db.sessions.dropIndexes()
+db.events.dropIndexes()</code></pre><p>Run cleanup only when you want to reset the lab.</p></section>
+</main>
+</body>
+</html>

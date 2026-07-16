@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>MongoDB Indexes Tutorial Lab</title>
+<style>
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:#172033;background:#fff;line-height:1.6}
+header{background:#123f67;color:white;padding:30px 42px}header h1{margin:0;font-size:34px}header p{max-width:1050px;color:#e7f2ff}
+main{max-width:1150px;margin:0 auto;padding:28px}section{border-bottom:1px solid #d6dee8;padding:22px 0}
+h2{color:#123f67;margin:0 0 12px}h3{color:#24533f;margin:18px 0 8px}
+code{font-family:Consolas,monospace;background:#eef3f8;padding:2px 5px;border-radius:4px}
+pre{background:#0e1726;color:#eef7ff;padding:15px;border-radius:8px;overflow:auto}
+pre code{background:transparent;color:inherit;padding:0}
+table{width:100%;border-collapse:collapse;margin:14px 0}th,td{border:1px solid #d6dee8;padding:10px;text-align:left;vertical-align:top}th{background:#e9f2fb}
+.note{border-left:5px solid #0f7b45;background:#eefbf3;padding:12px 15px;border-radius:0 8px 8px 0}
+.warn{border-left:5px solid #b7791f;background:#fff8e8;padding:12px 15px;border-radius:0 8px 8px 0}
+a{color:#1d4ed8}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{border:1px solid #d6dee8;border-radius:8px;padding:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}header{padding:24px}main{padding:20px}}
+</style>
+</head>
+<body><header><h1>MongoDB Indexes Tutorial Lab</h1><p>Separate tutorial and hands-on pages for every major MongoDB index type, with restore-ready JSON data and clear explain-plan performance comparison.</p></header>
+<main>
+<section><h2>Practice Data Files</h2><p>All files are JSON Lines format and ready for <code>mongoimport</code>.</p>
+<table><tr><th>File</th><th>Collection</th><th>Records</th><th>Used For</th></tr>
+<tr><td><code>practice-data/customers.json</code></td><td>customers</td><td>500</td><td>unique, sparse, partial, geospatial</td></tr>
+<tr><td><code>practice-data/orders.json</code></td><td>orders</td><td>5000</td><td>single field, compound, multikey, covered query</td></tr>
+<tr><td><code>practice-data/products.json</code></td><td>products</td><td>1000</td><td>text index</td></tr>
+<tr><td><code>practice-data/sessions.json</code></td><td>sessions</td><td>800</td><td>TTL index</td></tr>
+<tr><td><code>practice-data/events.json</code></td><td>events</td><td>3000</td><td>hashed and wildcard indexes</td></tr></table></section>
+<section><h2>Restore / Import Commands</h2><pre><code>mongosh
+use index_lab
+db.dropDatabase()
+
+mongoimport --db index_lab --collection customers --file practice-data/customers.json
+mongoimport --db index_lab --collection orders --file practice-data/orders.json
+mongoimport --db index_lab --collection products --file practice-data/products.json
+mongoimport --db index_lab --collection sessions --file practice-data/sessions.json
+mongoimport --db index_lab --collection events --file practice-data/events.json</code></pre></section>
+<section><h2>Tutorial Pages</h2><ul><li><a href="tutorials/single-field-index.html">Single Field Index</a></li>
+<li><a href="tutorials/compound-index.html">Compound Index</a></li>
+<li><a href="tutorials/multikey-index.html">Multikey Index</a></li>
+<li><a href="tutorials/unique-index.html">Unique Index</a></li>
+<li><a href="tutorials/ttl-index.html">TTL Index</a></li>
+<li><a href="tutorials/sparse-index.html">Sparse Index</a></li>
+<li><a href="tutorials/partial-index.html">Partial Index</a></li>
+<li><a href="tutorials/text-index.html">Text Index</a></li>
+<li><a href="tutorials/geospatial-index.html">2dsphere Geospatial Index</a></li>
+<li><a href="tutorials/hashed-index.html">Hashed Index</a></li>
+<li><a href="tutorials/wildcard-index.html">Wildcard Index</a></li>
+<li><a href="tutorials/hidden-index.html">Hidden Index</a></li>
+<li><a href="tutorials/covered-query.html">Covered Query</a></li></ul></section>
+<section><h2>Performance Comparison Method</h2><p>Each lab compares <code>explain("executionStats")</code> before and after index creation. Focus on <code>winningPlan</code>, <code>totalDocsExamined</code>, <code>totalKeysExamined</code>, and <code>executionTimeMillis</code>.</p></section>
+</main></body></html>
